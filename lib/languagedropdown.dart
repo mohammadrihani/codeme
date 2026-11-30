@@ -3,8 +3,8 @@ import 'languages.dart';
 
 
 class LanguageDropdown extends StatelessWidget {
-  final Language? selected; // currently chosen language (null at first)
-  final Function(Language?) onChanged; // called when the user picks one
+  final Language? selected;
+  final Function(Language?) onChanged;
 
   const LanguageDropdown({
     required this.selected,
@@ -15,6 +15,8 @@ class LanguageDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButton<Language>(
+      isExpanded: true,
+      underline: const SizedBox(),
       value: selected,
       hint: const Text('Choose a language'),
       items: [

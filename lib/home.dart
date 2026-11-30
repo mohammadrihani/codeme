@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'languages.dart';
+import 'codeblock.dart';
 import 'languagedropdown.dart';
 import 'mytextfield.dart';
+import 'panel.dart';
+import 'scorecard.dart';
 
 class HomeScreen extends StatefulWidget {
   final String name;
@@ -44,7 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_clean(_codeController.text) == _clean(lang.sampleCode)) {
       setState(() {
-        // a Set ignores duplicates, so repeating a language adds nothing
         _completed.add(lang.name);
         _message = 'Correct!';
       });
@@ -58,6 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = _selected;
+    final titleStyle = Theme.of(context)
+        .textTheme
+        .titleMedium
+        ?.copyWith(fontWeight: FontWeight.bold);
 
     return Scaffold(
       appBar: AppBar(
@@ -69,30 +75,68 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ElevatedButton(
+            TextButton.icon(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Back'),
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('Back'),
+            ),
+            ScoreCard(
+              done: _completed.length,
+              total: languages.length,
+              percent: _percent,
             ),
             const SizedBox(height: 16),
-            Text('Languages done: ${_completed.length} / ${languages.length}'),
-            Text('Score: $_percent%'),
-            const SizedBox(height: 16),
-            LanguageDropdown(selected: lang, onChanged: updateSelected),
-            const SizedBox(height: 16),
+            Panel(
+              child: LanguageDropdown(selected: lang, onChanged: updateSelected),
+            ),
             if (lang != null) ...[
-              Text(lang.material),
               const SizedBox(height: 16),
-              const Text('Sample code:'),
-              Text(lang.sampleCode),
-              const SizedBox(height: 16),
-              const Text('Type the sample code:'),
-              MyTextField(hint: 'Enter the code', controller: _codeController),
-              const SizedBox(height: 8),
-              ElevatedButton(
-                onPressed: _onCheckPressed,
-                child: const Text('Check'),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('About ${lang.name}', style: titleStyle),
+                    Image.asset(
+                      lang.image,
+                      width: 80,
+                      height: 80,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(lang.material),
+                  ],
+                ),
               ),
-              Text(_message),
+              const SizedBox(height: 16),
+              CodeBlock(title: lang.name, code: lang.sampleCode),
+              const SizedBox(height: 16),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Your turn', style: titleStyle),
+                    const SizedBox(height: 12),
+                    MyTextField(
+                      hint: 'Type the sample code',
+                      controller: _codeController,
+                      maxLines:8,
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: _onCheckPressed,
+                      child: const Text('Check'),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _message,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: _message == 'Correct!' ? Colors.green : Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ],
         ),
