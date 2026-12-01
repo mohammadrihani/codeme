@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme.dart';
 
 class Panel extends StatelessWidget {
   final Widget child;
@@ -10,7 +11,7 @@ class Panel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: panelColor(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(

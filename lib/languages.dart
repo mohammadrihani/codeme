@@ -1,14 +1,22 @@
+class Question {
+  final String question;
+  final List<String> options;
+  final int answer;
+  const Question(this.question, this.options, this.answer);
+}
 class Language {
   final String name;
   final String material;
   final String sampleCode;
   final String image;
+  final List<Question> quiz;
 
   const Language({
     required this.name,
     required this.material,
     required this.sampleCode,
     required this.image,
+    required this.quiz,
   });
 }
 
@@ -71,7 +79,15 @@ print() writes to the console.
 for i in range(1, 6):
     total += i
 print(total)''',
-    image: 'assets/images/python.png'
+    image: 'assets/images/python.png',
+    quiz: [
+      Question('Which keyword defines a function in Python?',
+          ['func', 'def', 'function', 'define'], 1),
+      Question('What marks a block of code in Python?',
+          ['Braces', 'Indentation', 'Semicolons', 'Parentheses'], 1),
+      Question('Which type stores key and value pairs?',
+          ['list', 'tuple', 'dict', 'set'], 2),
+    ],
   ),
   Language(
     name: 'Java',
@@ -130,7 +146,15 @@ for (int i = 1; i <= 5; i++) {
   sum += i;
 }
 System.out.println(sum);''',
-    image: 'assets/images/java.png'
+    image: 'assets/images/java.png',
+    quiz: [
+      Question('What does the JVM run?',
+          ['Source code', 'Bytecode', 'HTML', 'Only C code'], 1),
+      Question('Where does a Java program start?',
+          ['The first line', 'The main method', 'The init method', 'The file name'], 1),
+      Question('Which keyword lets a class reuse another class?',
+          ['extends', 'import', 'static', 'final'], 0),
+    ],
   ),
   Language(
     name: 'Dart',
@@ -202,7 +226,15 @@ Exceptions
   }
   print(sum);
 }''',
-    image: 'assets/images/dart.png'
+    image: 'assets/images/dart.png',
+    quiz: [
+      Question('Which framework is Dart the language behind?',
+          ['Django', 'Flutter', 'Spring', 'Rails'], 1),
+      Question('How do you make a String able to be null?',
+          ['String!', 'String?', 'null String', 'String*'], 1),
+      Question('Which keyword is set once at run time?',
+          ['var', 'final', 'int', 'static'], 1),
+    ],
   ),
   Language(
     name: 'C',
@@ -271,6 +303,14 @@ int main() {
   printf("%d", sum);
   return 0;
 }''',
-    image: 'assets/images/c.png'
+    image: 'assets/images/c.png',
+    quiz: [
+      Question('How do you give memory back after malloc?',
+          ['delete', 'free()', 'release()', 'close()'], 1),
+      Question('What does a pointer store?',
+          ['A copy of a value', 'A memory address', 'A string', 'A function name'], 1),
+      Question('Which format code prints an integer in printf?',
+          ['%s', '%f', '%d', '%c'], 2),
+    ],
   ),
 ];
