@@ -19,11 +19,11 @@ class QuizView extends StatefulWidget {
 class _QuizViewState extends State<QuizView> {
   int _index = 0;
   int _correct = 0;
-  int? _picked; // option tapped for the current question
+  int? _picked;
   bool _finished = false;
 
   void _pick(int i) {
-    if (_picked != null) return; // already answered
+    if (_picked != null) return;
     setState(() {
       _picked = i;
       if (i == widget.questions[_index].answer) _correct++;

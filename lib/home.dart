@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'languages.dart';
 import 'theme.dart';
@@ -46,6 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return (points / languages.length).round();
   }
 
+  // true when every language has its code test passed AND its quiz finished
+  bool get _allDone =>
+      _codeDone.length == languages.length &&
+          _quizBest.length == languages.length;
+
   List<BadgeItem> get _badges => [
     for (final l in languages)
       BadgeItem('${l.name} Done', Icons.code, _codeDone.contains(l.name)),
@@ -57,7 +63,8 @@ class _HomeScreenState extends State<HomeScreen> {
     BadgeItem('Master', Icons.emoji_events, _percent == 100),
   ];
 
-  String _clean(String code) => code.replaceAll(RegExp(r'\s+'), ' ').trim();
+  String _clean(String code) =>
+      code.replaceAll(RegExp(r'\s+'), ' ').trim();
 
   void updateSelected(Language? lang) {
     setState(() {
@@ -91,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onQuizFinished(Language lang, int correct) {
     setState(() {
-      final best = _quizBest[lang.name] ?? 0;
+      final best = _quizBest[lang.name] ?? -1;
       if (correct > best) _quizBest[lang.name] = correct;
     });
   }
@@ -174,7 +181,8 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text('Hi, ${widget.name}!'),
         actions: [
           IconButton(
-            icon: Icon(isDark(context) ? Icons.light_mode : Icons.dark_mode),
+            icon: Icon(
+                isDark(context) ? Icons.light_mode : Icons.dark_mode),
             onPressed: () {
               themeMode.value =
               isDark(context) ? ThemeMode.light : ThemeMode.dark;
@@ -193,7 +201,11 @@ class _HomeScreenState extends State<HomeScreen> {
               label: const Text('Back'),
             ),
             ScoreCard(
-              done: _codeDone.length,
+              done: languages
+                  .where((l) =>
+              _codeDone.contains(l.name) &&
+                  _quizBest.containsKey(l.name))
+                  .length,
               total: languages.length,
               percent: _percent,
             ),
@@ -210,7 +222,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 16),
             Panel(
-              child: LanguageDropdown(selected: lang, onChanged: updateSelected),
+              child: LanguageDropdown(
+                selected: lang,
+                onChanged: updateSelected,
+              ),
             ),
             if (lang != null) ...[
               const SizedBox(height: 16),
@@ -224,11 +239,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     ButtonSegment(value: 2, label: Text('Quiz')),
                   ],
                   selected: {_tab},
-                  onSelectionChanged: (s) => setState(() => _tab = s.first),
+                  onSelectionChanged: (s) =>
+                      setState(() => _tab = s.first),
                 ),
               ),
               const SizedBox(height: 16),
-              if (_tab == 0) Panel(child: Text(lang.material)),
+
+
+              if (_tab == 0)
+                Panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Image.asset(
+                          lang.image,
+                          height: 150,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(lang.material),
+                    ],
+                  ),
+                ),
+
               if (_tab == 1) _codeTab(lang, titleStyle),
               if (_tab == 2)
                 QuizView(
@@ -237,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onFinished: (n) => _onQuizFinished(lang, n),
                 ),
             ],
-            if (_codeDone.length == languages.length) ...[
+            if (_allDone) ...[
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _openGrade,
