@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return (points / languages.length).round();
   }
 
-  // true when every language has its code test passed AND its quiz finished
+
   bool get _allDone =>
       _codeDone.length == languages.length &&
           _quizBest.length == languages.length;
